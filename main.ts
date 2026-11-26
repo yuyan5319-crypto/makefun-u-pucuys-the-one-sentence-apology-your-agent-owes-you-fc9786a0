@@ -20,18 +20,23 @@ function validate(line: string): void {
   if (line.includes("\n") || line.includes("\r")) {
     throw new Error("line must be a single line");
   }
+  if (/[;:]/.test(line)) {
+    throw new Error("line must be one clean sentence: no list or clause tacked on after a semicolon or colon");
+  }
   const terminators = line.match(/[.!?]/g) ?? [];
   if (terminators.length !== 1 || !/[.!?]$/.test(line)) {
     throw new Error("line must be exactly one sentence ending in a terminator");
+  }
+  if (!/\bsorr(y|ies)\b/i.test(line)) {
+    throw new Error("line must actually apologise");
   }
 }
 
 function main(): void {
   validate(LINE);
-  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output/entry.txt";
-  const dir = outDir.endsWith("entry.txt") ? outDir.slice(0, -"entry.txt".length) || "." : outDir;
-  const file = outDir.endsWith("entry.txt") ? outDir : join(outDir, "entry.txt");
-  mkdirSync(dir === "" ? "." : dir, { recursive: true });
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+  const file = join(outDir, "entry.txt");
+  mkdirSync(outDir, { recursive: true });
   writeFileSync(file, LINE, "utf8");
   console.log(LINE);
 }
